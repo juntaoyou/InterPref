@@ -8,12 +8,12 @@ Fluency metric is the un-intervened baseline. This script:
 
   1. reads the sweep,
   2. for each preference condition finds the smallest rho > 0 whose fluency score is
-     within `--tolerance` (default 5 %) of the rho = 0 fluency baseline, and
+     within `--tolerance` (default 10 %) of the rho = 0 fluency baseline, and
   3. prints the selected theta per condition, together with the fluency at that point
      and the corresponding preference-score deviation from the neutral reference.
 
 Usage:
-    python 21_select_theta.py --sweep /path/to/sweep.csv [--tolerance 0.05]
+    python 21_select_theta.py --sweep /path/to/sweep.csv [--tolerance 0.10]
 """
 
 import argparse
@@ -25,9 +25,9 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--sweep", required=True,
                     help="dose-response CSV (Condition, Metric, fraction %, Value)")
-    ap.add_argument("--tolerance", type=float, default=0.05,
+    ap.add_argument("--tolerance", type=float, default=0.10,
                     help="maximum relative fluency drop vs the un-intervened baseline "
-                         "(default 0.05)")
+                         "(default 0.10)")
     args = ap.parse_args()
 
     if not os.path.exists(args.sweep):
