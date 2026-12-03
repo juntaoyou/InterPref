@@ -196,9 +196,23 @@ def factory(idx):
             elements = neuron_to_change[str(idx)]
             indices = elements[:, 1].long()
             # Amplification : the selected preference-associated neurons are
-            # scaled up under the matched prompt: a_j -> a_j * (1 + val), with no sigmoid
+            # scaled up under the matched prompt: a_j -> a_j * (1 + val * |dp_j|), per neuron, with no sigmoid
             # gating, quantile weighting or random dropout.
-            gate_up[:, indices] = gate_up[:, indices] * (1.0 + val)
+            # Amplification (as described in the paper): each selected neuron's
+            # gate-branch activation is scaled by the per-neuron gain
+            # 1 + val * |dp_j|, where dp_j (elements[:, 2]) is the neuron's
+            # activation-probability margin recorded by the localization step
+            # (20_process_*.py tuples: layer, neuron, delta_p, ...) and val is
+            # the per-condition gain coefficient selected under the fluency
+            # constraint. Falls back to the legacy uniform gain when the
+            # neuron file lacks the margin column.
+            if elements.dim() == 2 and elements.shape[1] >= 3:
+                gains = 1.0 + val * elements[:, 2].abs()
+            else:
+                print("[warn] neuron file has no delta_p column; "
+                      "falling back to uniform gain 1+val")
+                gains = 1.0 + val
+            gate_up[:, indices] = gate_up[:, indices] * gains
         x = gate_up[:, : i // 2] * gate_up[:, i // 2:]
         x, _ = self.down_proj(x)
         return x
@@ -212,9 +226,23 @@ def factory(idx):
             elements = neuron_to_change[str(idx)]
             indices = elements[:, 1].long()
             # Amplification : the selected preference-associated neurons are
-            # scaled up under the matched prompt: a_j -> a_j * (1 + val), with no sigmoid
+            # scaled up under the matched prompt: a_j -> a_j * (1 + val * |dp_j|), per neuron, with no sigmoid
             # gating, quantile weighting or random dropout.
-            gate_up[:, indices] = gate_up[:, indices] * (1.0 + val)
+            # Amplification (as described in the paper): each selected neuron's
+            # gate-branch activation is scaled by the per-neuron gain
+            # 1 + val * |dp_j|, where dp_j (elements[:, 2]) is the neuron's
+            # activation-probability margin recorded by the localization step
+            # (20_process_*.py tuples: layer, neuron, delta_p, ...) and val is
+            # the per-condition gain coefficient selected under the fluency
+            # constraint. Falls back to the legacy uniform gain when the
+            # neuron file lacks the margin column.
+            if elements.dim() == 2 and elements.shape[1] >= 3:
+                gains = 1.0 + val * elements[:, 2].abs()
+            else:
+                print("[warn] neuron file has no delta_p column; "
+                      "falling back to uniform gain 1+val")
+                gains = 1.0 + val
+            gate_up[:, indices] = gate_up[:, indices] * gains
         x = gate_up[:, : i // 2] * gate_up[:, i // 2:]
         x, _ = self.down_proj(x)
         return x
@@ -228,9 +256,23 @@ def factory(idx):
             elements = neuron_to_change[str(idx)]
             indices = elements[:, 1].long()
             # Amplification : the selected preference-associated neurons are
-            # scaled up under the matched prompt: a_j -> a_j * (1 + val), with no sigmoid
+            # scaled up under the matched prompt: a_j -> a_j * (1 + val * |dp_j|), per neuron, with no sigmoid
             # gating, quantile weighting or random dropout.
-            gate_up[:, indices] = gate_up[:, indices] * (1.0 + val)
+            # Amplification (as described in the paper): each selected neuron's
+            # gate-branch activation is scaled by the per-neuron gain
+            # 1 + val * |dp_j|, where dp_j (elements[:, 2]) is the neuron's
+            # activation-probability margin recorded by the localization step
+            # (20_process_*.py tuples: layer, neuron, delta_p, ...) and val is
+            # the per-condition gain coefficient selected under the fluency
+            # constraint. Falls back to the legacy uniform gain when the
+            # neuron file lacks the margin column.
+            if elements.dim() == 2 and elements.shape[1] >= 3:
+                gains = 1.0 + val * elements[:, 2].abs()
+            else:
+                print("[warn] neuron file has no delta_p column; "
+                      "falling back to uniform gain 1+val")
+                gains = 1.0 + val
+            gate_up[:, indices] = gate_up[:, indices] * gains
         x = gate_up[:, : i // 2] * gate_up[:, i // 2:]
         x, _ = self.down_proj(x)
         return x
