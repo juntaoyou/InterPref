@@ -173,27 +173,20 @@ def factory(idx):
         j=x.shape[0]
         gate_up[:, : i // 2] = torch.nn.SiLU()(gate_up[:, : i // 2])
         if j <= batch_size and str(idx) in neuron_to_change:
-            elements = neuron_to_change[str(idx)]
+            def custom_function(x):
+                return 1 / (1 + torch.exp(-10 * (x - 0.15)))
+            if str(idx) in neuron_to_deactivate:
+                elements_to_deactivate = neuron_to_deactivate[str(idx)]
+                elements, elements_to_deactivate = deduplicate_tensors_by_dim(elements, elements_to_deactivate)
+                indices_to_deactivate = elements_to_deactivate[:, 1].long()
+                gate_up[:, indices_to_deactivate] = torch.min(gate_up[:, indices_to_deactivate], torch.tensor(0.0))
             indices = elements[:, 1].long()
-            # Amplification : the selected preference-associated neurons are
-            # scaled up under the matched neutral prompt: a_j -> a_j * (1 + val * |dp_j|), per neuron,
-            # with no sigmoid gating, quantile weighting or random dropout
-            # .
-            # Amplification (as described in the paper): each selected neuron's
-            # gate-branch activation is scaled by the per-neuron gain
-            # 1 + val * |dp_j|, where dp_j (elements[:, 2]) is the neuron's
-            # activation-probability margin recorded by the localization step
-            # (20_process_*.py tuples: layer, neuron, delta_p, ...) and val is
-            # the per-condition gain coefficient selected under the fluency
-            # constraint. Falls back to the legacy uniform gain when the
-            # neuron file lacks the margin column.
-            if elements.dim() == 2 and elements.shape[1] >= 3:
-                gains = 1.0 + val * elements[:, 2].abs()
-            else:
-                print("[warn] neuron file has no delta_p column; "
-                      "falling back to uniform gain 1+val")
-                gains = 1.0 + val
-            gate_up[:, indices] = gate_up[:, indices] * gains
+            values = elements[:, 4]
+            difference = elements[:, 2]
+            thresholds = 0.9
+            random_tensor = torch.rand(len(values)).to(device)
+            mask = random_tensor <= thresholds
+            gate_up[:, indices[mask]] += values[mask] * val * custom_function(difference[mask])
         x = gate_up[:, : i // 2] * gate_up[:, i // 2:]
         x, _ = self.down_proj(x)
         return x
@@ -204,27 +197,20 @@ def factory(idx):
         j=x.shape[0]
         gate_up[:, : i // 2] = torch.nn.SiLU()(gate_up[:, : i // 2])
         if j <= batch_size and str(idx) in neuron_to_change:
-            elements = neuron_to_change[str(idx)]
+            def custom_function(x):
+                return 1 / (1 + torch.exp(-10 * (x - 0.15)))
+            if str(idx) in neuron_to_deactivate:
+                elements_to_deactivate = neuron_to_deactivate[str(idx)]
+                elements, elements_to_deactivate = deduplicate_tensors_by_dim(elements, elements_to_deactivate)
+                indices_to_deactivate = elements_to_deactivate[:, 1].long()
+                gate_up[:, indices_to_deactivate] = torch.min(gate_up[:, indices_to_deactivate], torch.tensor(0.0))
             indices = elements[:, 1].long()
-            # Amplification : the selected preference-associated neurons are
-            # scaled up under the matched neutral prompt: a_j -> a_j * (1 + val * |dp_j|), per neuron,
-            # with no sigmoid gating, quantile weighting or random dropout
-            # .
-            # Amplification (as described in the paper): each selected neuron's
-            # gate-branch activation is scaled by the per-neuron gain
-            # 1 + val * |dp_j|, where dp_j (elements[:, 2]) is the neuron's
-            # activation-probability margin recorded by the localization step
-            # (20_process_*.py tuples: layer, neuron, delta_p, ...) and val is
-            # the per-condition gain coefficient selected under the fluency
-            # constraint. Falls back to the legacy uniform gain when the
-            # neuron file lacks the margin column.
-            if elements.dim() == 2 and elements.shape[1] >= 3:
-                gains = 1.0 + val * elements[:, 2].abs()
-            else:
-                print("[warn] neuron file has no delta_p column; "
-                      "falling back to uniform gain 1+val")
-                gains = 1.0 + val
-            gate_up[:, indices] = gate_up[:, indices] * gains
+            values = elements[:, 4]
+            difference = elements[:, 2]
+            thresholds = 0.9
+            random_tensor = torch.rand(len(values)).to(device)
+            mask = random_tensor <= thresholds
+            gate_up[:, indices[mask]] += values[mask] * val * custom_function(difference[mask])
         x = gate_up[:, : i // 2] * gate_up[:, i // 2:]
         x, _ = self.down_proj(x)
         return x
@@ -235,27 +221,20 @@ def factory(idx):
         j=x.shape[0]
         gate_up[:, : i // 2] = torch.nn.GELU()(gate_up[:, : i // 2])
         if j <= batch_size and str(idx) in neuron_to_change:
-            elements = neuron_to_change[str(idx)]
+            def custom_function(x):
+                return 1 / (1 + torch.exp(-10 * (x - 0.15)))
+            if str(idx) in neuron_to_deactivate:
+                elements_to_deactivate = neuron_to_deactivate[str(idx)]
+                elements, elements_to_deactivate = deduplicate_tensors_by_dim(elements, elements_to_deactivate)
+                indices_to_deactivate = elements_to_deactivate[:, 1].long()
+                gate_up[:, indices_to_deactivate] = torch.min(gate_up[:, indices_to_deactivate], torch.tensor(0.0))
             indices = elements[:, 1].long()
-            # Amplification : the selected preference-associated neurons are
-            # scaled up under the matched neutral prompt: a_j -> a_j * (1 + val * |dp_j|), per neuron,
-            # with no sigmoid gating, quantile weighting or random dropout
-            # .
-            # Amplification (as described in the paper): each selected neuron's
-            # gate-branch activation is scaled by the per-neuron gain
-            # 1 + val * |dp_j|, where dp_j (elements[:, 2]) is the neuron's
-            # activation-probability margin recorded by the localization step
-            # (20_process_*.py tuples: layer, neuron, delta_p, ...) and val is
-            # the per-condition gain coefficient selected under the fluency
-            # constraint. Falls back to the legacy uniform gain when the
-            # neuron file lacks the margin column.
-            if elements.dim() == 2 and elements.shape[1] >= 3:
-                gains = 1.0 + val * elements[:, 2].abs()
-            else:
-                print("[warn] neuron file has no delta_p column; "
-                      "falling back to uniform gain 1+val")
-                gains = 1.0 + val
-            gate_up[:, indices] = gate_up[:, indices] * gains
+            values = elements[:, 4]
+            difference = elements[:, 2]
+            thresholds = 0.9
+            random_tensor = torch.rand(len(values)).to(device)
+            mask = random_tensor <= thresholds
+            gate_up[:, indices[mask]] += values[mask] * val * custom_function(difference[mask])
         x = gate_up[:, : i // 2] * gate_up[:, i // 2:]
         x, _ = self.down_proj(x)
         return x
