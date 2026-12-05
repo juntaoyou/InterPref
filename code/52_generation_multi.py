@@ -168,73 +168,76 @@ def myPartial(neuron1, neuron2):
 
 def factory(idx): 
     def qwen_forward(self, x): 
+        def custom_function(x):
+            return 1 / (1 + torch.exp(-10 * (x - 0.15)))
         gate_up, _ = self.gate_up_proj(x) 
         i = gate_up.size(-1)
         j=x.shape[0]
         gate_up[:, : i // 2] = torch.nn.SiLU()(gate_up[:, : i // 2])
         if j <= batch_size and str(idx) in neuron_to_change:
-            def custom_function(x):
-                return 1 / (1 + torch.exp(-10 * (x - 0.15)))
+            elements = neuron_to_change[str(idx)]
             if str(idx) in neuron_to_deactivate:
-                elements_to_deactivate = neuron_to_deactivate[str(idx)]
+                elements_to_deactivate=neuron_to_deactivate[str(idx)]
                 elements, elements_to_deactivate = deduplicate_tensors_by_dim(elements, elements_to_deactivate)
-                indices_to_deactivate = elements_to_deactivate[:, 1].long()
-                gate_up[:, indices_to_deactivate] = torch.min(gate_up[:, indices_to_deactivate], torch.tensor(0.0))
+                indices_to_deactivate=elements_to_deactivate[:, 1].long()
+                gate_up[:, indices_to_deactivate]=torch.min(gate_up[:, indices_to_deactivate], torch.tensor(0.0))
             indices = elements[:, 1].long()
             values = elements[:, 4]
-            difference = elements[:, 2]
-            thresholds = 0.9
+            difference=elements[:,2]
+            thresholds=0.9
             random_tensor = torch.rand(len(values)).to(device)
-            mask = random_tensor <= thresholds
-            gate_up[:, indices[mask]] += values[mask] * val * custom_function(difference[mask])
+            mask = random_tensor <=thresholds
+            gate_up[:,indices[mask]] += values[mask] *val*custom_function(difference[mask])
         x = gate_up[:, : i // 2] * gate_up[:, i // 2:]
         x, _ = self.down_proj(x)
         return x
 
     def llama_forward(self, x):
+        def custom_function(x):
+            return 1 / (1 + torch.exp(-10 * (x - 0.15)))
         gate_up, _ = self.gate_up_proj(x) 
         i = gate_up.size(-1)
         j=x.shape[0]
         gate_up[:, : i // 2] = torch.nn.SiLU()(gate_up[:, : i // 2])
         if j <= batch_size and str(idx) in neuron_to_change:
-            def custom_function(x):
-                return 1 / (1 + torch.exp(-10 * (x - 0.15)))
+            elements = neuron_to_change[str(idx)]
             if str(idx) in neuron_to_deactivate:
-                elements_to_deactivate = neuron_to_deactivate[str(idx)]
+                elements_to_deactivate=neuron_to_deactivate[str(idx)]
                 elements, elements_to_deactivate = deduplicate_tensors_by_dim(elements, elements_to_deactivate)
-                indices_to_deactivate = elements_to_deactivate[:, 1].long()
-                gate_up[:, indices_to_deactivate] = torch.min(gate_up[:, indices_to_deactivate], torch.tensor(0.0))
+                indices_to_deactivate=elements_to_deactivate[:, 1].long()
+                gate_up[:, indices_to_deactivate]=torch.min(gate_up[:, indices_to_deactivate], torch.tensor(0.0))
             indices = elements[:, 1].long()
             values = elements[:, 4]
-            difference = elements[:, 2]
-            thresholds = 0.9
+            difference=elements[:,2]
+            thresholds=0.9
             random_tensor = torch.rand(len(values)).to(device)
-            mask = random_tensor <= thresholds
-            gate_up[:, indices[mask]] += values[mask] * val * custom_function(difference[mask])
+            mask = random_tensor <=thresholds
+            gate_up[:,indices[mask]] += values[mask] *val*custom_function(difference[mask])
         x = gate_up[:, : i // 2] * gate_up[:, i // 2:]
         x, _ = self.down_proj(x)
         return x
     
     def gemma_forward(self, x):
+        def custom_function(x):
+            return 1 / (1 + torch.exp(-10 * (x - 0.15)))
         gate_up, _ = self.gate_up_proj(x)
         i = gate_up.size(-1)
         j=x.shape[0]
         gate_up[:, : i // 2] = torch.nn.GELU()(gate_up[:, : i // 2])
         if j <= batch_size and str(idx) in neuron_to_change:
-            def custom_function(x):
-                return 1 / (1 + torch.exp(-10 * (x - 0.15)))
+            elements = neuron_to_change[str(idx)]
             if str(idx) in neuron_to_deactivate:
-                elements_to_deactivate = neuron_to_deactivate[str(idx)]
+                elements_to_deactivate=neuron_to_deactivate[str(idx)]
                 elements, elements_to_deactivate = deduplicate_tensors_by_dim(elements, elements_to_deactivate)
-                indices_to_deactivate = elements_to_deactivate[:, 1].long()
-                gate_up[:, indices_to_deactivate] = torch.min(gate_up[:, indices_to_deactivate], torch.tensor(0.0))
+                indices_to_deactivate=elements_to_deactivate[:, 1].long()
+                gate_up[:, indices_to_deactivate]=torch.min(gate_up[:, indices_to_deactivate], torch.tensor(0.0))
             indices = elements[:, 1].long()
             values = elements[:, 4]
-            difference = elements[:, 2]
-            thresholds = 0.9
+            difference=elements[:,2]
+            thresholds=0.9
             random_tensor = torch.rand(len(values)).to(device)
-            mask = random_tensor <= thresholds
-            gate_up[:, indices[mask]] += values[mask] * val * custom_function(difference[mask])
+            mask = random_tensor <=thresholds
+            gate_up[:,indices[mask]] += values[mask] *val*custom_function(difference[mask])
         x = gate_up[:, : i // 2] * gate_up[:, i // 2:]
         x, _ = self.down_proj(x)
         return x

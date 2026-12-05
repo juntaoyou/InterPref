@@ -2,7 +2,7 @@
 
 Implementation of the InterPref procedure (induction -> causal intervention ->
 cross-validation) plus the evaluation, perplexity and analysis utilities used
-with it. Scripts are copied from a local working directory (`<REPO_ROOT>/code`).
+with it.
 
 ## Naming convention
 
@@ -37,7 +37,7 @@ A shell driver keeps the stem of the Python script it launches (`40_deactivate.p
 Shared importable modules carry the `lib_` prefix and no stage number
 (`lib_instructions.py`, `lib_data_utils.py`), matching the project's shared
 helper modules. `dataset_tools/` keeps its own namespace and clean snake_case;
-the two-digit prefixes make the renamed scripts self-describing.
+the two-digit prefixes make the scripts self-describing.
 
 ## Pipeline map
 
@@ -46,11 +46,11 @@ the two-digit prefixes make the renamed scripts self-describing.
 | **Preference induction** — preference/neutral prompts, activation collection | `10_search.py` (+ `10_search.sh`) | single prompt template, one `.pt` per condition with token-level gate-activation statistics |
 | ″ variant used for the Qwen runs | `10_search2.py` (+ `10_search2.sh`) | output names carry the model suffix (`<pref>.Qwen3-8B.pt`); reads the query pool through `--dataset` |
 | **Localization** — Δp = p_P − p_None, top-θ selection | `20_process_with_one.py` (args: `--preference --delta --top_percent`), `20_process_with_one2.py` | Δp against the **neutral (None)** run; emits `_sorted_differences_<δ>.txt`, `_dict_<δ>.json`, `_top_<θ>percent.txt` |
-| **θ selection** ("smallest value that preserved generation fluency") | `21_select_theta.py` | reads a dose–response CSV supplied via `--sweep`; finds the smallest rho > 0 with fluency within `--tolerance` (default 0.10) of the rho = 0 baseline |
+| **θ selection** ("smallest value that preserved generation fluency") | `21_select_theta.py` | reads a dose–response CSV supplied via `--sweep`; finds the smallest rho > 0 with fluency within `--tolerance` of the rho = 0 baseline |
 | **Multi-preference induction** (pairs, canonical order) | `30_search_multi.py`, `30_search_multi2.py` | two-preference template, "equally expressed" |
 | **Deactivation (necessity)** — clamp under preference prompt | `40_deactivate.py` / `40_deactivate2.py` (+ `.sh`) | `--deactivate preference_neurons` or `random` (matched-size random-neuron control); selected neurons **clamped to zero** |
 | **Dose–response** (deactivate 2–20 %) | `41_deactivate_multi.py` / `41_deactivate_multi2.py`, `95_run_t_test_deactivate_vary.sh` | fraction sweep with paired statistics |
-| **Amplification (sufficiency)** — scaled up under neutral prompt | `50_generation_with_one.py/2/3`, `51_generation_with_one_overlap.py`, `52_generation_multi.py`, `53_generation_multi3.py` (+ `.sh` wrappers) | `a_j → a_j · (1 + val · |Δp_j|)` — per-neuron gain, where `Δp_j` is the neuron's activation-probability margin stored with the localized set (`elements[:, 2]`) and `val` is the per-condition gain coefficient selected under the ≥ 90 % fluency constraint; no sigmoid gating or dropout. If a legacy neuron file lacks the margin column, the script warns and falls back to the old uniform gain `a_j → a_j · (1 + val)`. Runs under `###Preference requirement:None` |
+| **Amplification (sufficiency)** — scaled up under neutral prompt | `50_generation_with_one.py/2/3`, `51_generation_with_one_overlap.py`, `52_generation_multi.py`, `53_generation_multi3.py` (+ `.sh` wrappers) | NPTI-style additive update (Deng et al.): shared (layer, neuron) indices are removed from the target and opposite sets (`deduplicate_tensors_by_dim`); opposite-set gates are clamped `a_j ← min(a_j, 0)` before increments; an independent per-forward mask retains each targeted neuron with probability 0.9; retained gate values are incremented by `A · v_j · w(Δp_j)` — `v_j` is the static activation summary in column 4 of the neuron file (`values` in the code), `Δp_j` the activation-probability margin (`elements[:, 2]`), and `w(z) = 1 / (1 + exp(−10 · (z − 0.15)))`; `A` (`val`) is the per-condition gain coefficient selected under the ≥ 90 % fluency constraint. Runs under `###Preference requirement:None` |
 | **Joint steering** (co-induction prompt) | `60_with_preferences_generation_multi.py`, `60_with_preferences_generation_multi_multi_single.py`, `53_generation_multi3.py` | amplifies the target sets and deactivates the opposite-pole sets; set construction `union / both / overlap / partial1 / partial2` preserved |
 | **Neutral baseline generation** | `70_baseline_generation.py`, `71_baseline_generation_multi.py` | matched neutral reference for every contrast |
 | **Instruction-order control** (canonical vs reversed) | `72_baseline_generation_multi_swapped.py`, `psoups_swapped` scoring scripts | ordering-robustness check |
@@ -68,7 +68,7 @@ Shared modules: `lib_instructions.py` (instruction templates and judge rubrics) 
 
 ## Environment and inputs
 
-> Real paths are masked (see the top-level README): `<MODELS_DIR>`, `<REPO_ROOT>`
+> Paths appear as placeholders: `<MODELS_DIR>`, `<REPO_ROOT>`
 > etc. stand for local directories; `../dataset/*.jsonl` ships with this
 > package and needs no substitution.
 
